@@ -24,7 +24,7 @@ Emacs [govc-metric-mode](../blob/master/govc/emacs#govc-metric-mode).
 
 ### object.collect
 
-The [object.collect](../blob/master/govc/USAGE.md#metricinfo) command driven by
+The [object.collect](../blob/master/govc/USAGE.md#objectcollect) command driven by
 [govc-object-mode](../blob/master/govc/emacs#govc-object-mode), makes for a [MOB][mob] within Emacs.
 
 ![mob](files/govc-mob.gif)
