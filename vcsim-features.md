@@ -96,7 +96,90 @@ Error: No such object: DC0_H0_VM0
 
 [Go example](https://godoc.org/github.com/vmware/govmomi/simulator#example-package--RunContainer)
 
-## Record and Replay
+## Record and Playback
 
-TODO
+The govc `object.save` command can be used to save the inventory of running
+vCenter, an ESXi host or a vcsim instance.  By default, the entire inventory is
+saved including the [ServiceInstance](si), all [Managed Objects](moref) and their
+properties.  Each object is saved to a `.xml` file in [ObjectContent](oc) format.
+The object files are saved inside a directory, which defaults to
+*./vcsim-$hostname* and can be overridden using the `-d` flag.
+
+```console
+% govc object.save -u user:pass@my-vcenter -d my-vcenter
+Saved 164 total objects to "my-vcenter", including:
+ClusterComputeResource: 2
+Datastore: 6
+DistributedVirtualPortgroup: 2
+EnvironmentBrowser: 2
+Folder: 20
+HostDatastoreBrowser: 6
+HostSystem: 4
+Network: 3
+OpaqueNetwork: 30
+ResourcePool: 15
+VirtualMachine: 29
+```
+
+The vcsim `-load` flag will populate vcsim with the saved inventory, rather than
+vcsim's own built-in/default inventory.
+
+Example:
+
+```console
+% vcsim -load my-vcenter &
+
+% export GOVC_URL=https://user:pass@127.0.0.1:8989/sdk
+
+% govc find / -type ClusterComputeResource | wc -l
+2
+
+% govc find / -type Datastore | wc -l
+6
+```
+
+[si]:https://code.vmware.com/apis/196/doc/vim.ServiceInstance.html
+[moref]:https://code.vmware.com/apis/196/doc/vmodl.ManagedObjectReference.html
+[oc]:https://code.vmware.com/apis/196/doc/vmodl.query.PropertyCollector.ObjectContent.html
+
+### Modifying saved inventory
+
+The properties withing the saved object files can be manually modified to cover
+cases that the API does not.  For example, *HostSystem* hardware properties
+cannot be changed using the API.
+
+```console
+% vcsim &
+export GOVC_URL=https://user:pass@127.0.0.1:8989/sdk GOVC_SIM_PID=16237
+
+% export GOVC_URL=https://user:pass@127.0.0.1:8989/sdk GOVC_SIM_PID=16237
+
+% govc object.collect -type HostSystem / summary.hardware.memorySize
+HostSystem:host-20  summary.hardware.memorySize  int64  4294430720
+HostSystem:host-32  summary.hardware.memorySize  int64  4294430720
+HostSystem:host-39  summary.hardware.memorySize  int64  4294430720
+HostSystem:host-46  summary.hardware.memorySize  int64  4294430720
+
+% govc object.save -d vcsim-host-math
+Saved 69 total objects to "vcsim-host-math", including:
+DistributedVirtualPortgroup: 2
+EnvironmentBrowser: 2
+Folder: 5
+HostSystem: 4
+ResourcePool: 2
+VirtualMachine: 4
+
+% kill $GOVC_SIM_PID
+
+% xmlstarlet ed -L -u '//propSet[name="summary"]//hardware/memorySize' -v 8588861440 vcsim-host-math/*host-20.xml
+
+% vcsim -load ./vcsim-host-math &
+
+% govc object.collect -type HostSystem / summary.hardware.memorySize
+HostSystem:host-20  summary.hardware.memorySize  int64  8588861440 # doubled the memory of this host
+HostSystem:host-32  summary.hardware.memorySize  int64  4294430720
+HostSystem:host-39  summary.hardware.memorySize  int64  4294430720
+HostSystem:host-46  summary.hardware.memorySize  int64  4294430720
+```
+
 
