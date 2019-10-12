@@ -181,5 +181,42 @@ HostSystem:host-32  summary.hardware.memorySize  int64  4294430720
 HostSystem:host-39  summary.hardware.memorySize  int64  4294430720
 HostSystem:host-46  summary.hardware.memorySize  int64  4294430720
 ```
+## Introducing delays
 
+Sometimes, especially when debugging software, it can be useful to introduce
+delays to simulate network latency or a poorly performing vCenter. There are
+three command line options for dealing with delays.
 
+### delay
+
+Adds a constant delay (expressed in milliseconds) to every call.
+
+Example:
+
+``` console
+% vcsim -delay 100
+```
+
+### method-delay
+
+Adds a specified delay to individual methods. If both `-method-delay` and
+`-delay` are specified, they are added together.
+
+Example:
+
+``` console
+% vcsim -method-delay PowerOnVM_Task:100,PowerOffVM_Task:50
+```
+
+### delay-jitter
+
+Specifies a jitter, i.e. a random value added to or subtracted from the
+delay. It is specified as a *Coefficient of Variation*, which is the same
+as the standard deviation divided by the mean. A reasonable starting value is
+**0.5**, as it gives a nice variation without extreme outliers.
+
+Example:
+
+``` console
+% vcsim -delay-jitter 0.5
+```
