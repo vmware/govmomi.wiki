@@ -19,11 +19,41 @@ export GOVC_URL=https://root:my-password@127.0.0.1:8989/sdk GOVC_SIM_PID=22732
 
 ## Injecting Virtual Machine properties
 
-Certain VirtualMachine properties cannot be modified using API methods in a real
-vCenter environment.  For example, the **VirtualMachine.Guest** field is
-populated by data from vmware-tools rather than the API.  Such fields can be
-populated in vcsim using **VirtualMachineConfigSpec.ExtraConfig** entries with a
-**SET.** prefix.
+The `vm.customize` command can be used to set many (but not all) guest properties, using the same APIs as you would against a real vCenter.
+Example:
+
+``` console
+% govc vm.power -off DC0_H0_VM1
+
+% govc vm.customize -vm DC0_H0_VM1 -name fourtythree -ip 10.0.0.43
+
+% govc vm.power -on DC0_H0_VM1
+
+% govc object.collect -s vm/DC0_H0_VM1 guest.ipAddress guest.hostName
+10.0.0.43
+fourtythree
+
+% govc vm.ip DC0_H0_VM1
+10.0.0.43
+```
+
+[Go example](https://godoc.org/github.com/vmware/govmomi/object#example-VirtualMachine-Customize)
+
+Certain VirtualMachine properties cannot be modified using API methods in a real vCenter environment.
+Such fields can be populated in vcsim using **VirtualMachineConfigSpec.ExtraConfig** entries with a **SET.** prefix.
+Example:
+
+``` console
+% govc object.collect -s vm/DC0_H0_VM0 overallStatus
+green
+
+% govc vm.change -vm DC0_H0_VM0 -e SET.overallStatus=red
+
+% govc object.collect -s vm/DC0_H0_VM0 overallStatus
+red
+```
+
+The following example has the same effect as using the `vm.customize` command above:
 
 ``` console
 % govc vm.change -vm DC0_H0_VM0 -e SET.guest.ipAddress=10.0.0.42 -e SET.guest.hostName=fourtytwo
