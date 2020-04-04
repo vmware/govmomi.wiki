@@ -1,7 +1,7 @@
 # vcsim Features
 
-Interacting with vcsim using the vSphere SOAP and REST APIs covers the majority
-of use cases.  In this document we cover additional features that are specific
+Interacting with vcsim using the vSphere SOAP and REST APIs as you would a real vCenter covers the majority
+of vcsim use cases.  In this document we cover additional features that are specific
 to vcsim.
 
 ## Authentication
