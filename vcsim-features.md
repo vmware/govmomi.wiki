@@ -100,28 +100,56 @@ Powering off VirtualMachine:vm-53... OK
 % govc vm.power -on DC0_H0_VM0
 Powering on VirtualMachine:vm-53... OK
 
-% docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' DC0_H0_VM0
+# docker container name includes VM's uuid
+% container=vcsim-DC0_H0_VM0-$(govc collect -s vm/DC0_H0_VM0 config.uuid); echo $container
+vcsim-DC0_H0_VM0-265104de-1472-547c-b873-6dc7883fb6cb
+
+% docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $container
 172.17.0.2
 
 % govc vm.ip DC0_H0_VM0
 172.17.0.2
 
+% govc collect -s vm/DC0_H0_VM0 guest.ipAddress
+172.17.0.2
+
+% govc collect -s -json vm/DC0_H0_VM0 guest.net
+[
+  {
+    "ipAddress": [
+      "172.17.0.2"
+    ],
+    "macAddress": "02:42:ac:11:00:02",
+    "connected": true,
+    "deviceConfigId": 4000,
+    "ipConfig": {
+      "ipAddress": [
+        {
+          "ipAddress": "172.17.0.2",
+          "prefixLength": 16,
+          "state": "preferred"
+        }
+      ]
+    }
+  }
+]
+
 % curl -s http://172.17.0.2 | grep title
 <title>Welcome to nginx!</title>
 
-% docker inspect -f '{{.State.Status}}' DC0_H0_VM0
+% docker inspect -f '{{.State.Status}}' $container
 running
 
 % govc vm.power -off DC0_H0_VM0
 Powering off VirtualMachine:vm-53... OK
 
-% docker inspect -f '{{.State.Status}}' DC0_H0_VM0
+% docker inspect -f '{{.State.Status}}' $container
 exited
 
 % govc vm.destroy DC0_H0_VM0
 
-% docker inspect -f '{{.State.Status}}' DC0_H0_VM0
-Error: No such object: DC0_H0_VM0
+% docker inspect -f '{{.State.Status}}' $container
+Error: No such object: vcsim-DC0_H0_VM0-265104de-1472-547c-b873-6dc7883fb6cb
 ```
 
 [Go example](https://godoc.org/github.com/vmware/govmomi/simulator#example-package--RunContainer)
