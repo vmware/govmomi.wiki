@@ -152,7 +152,7 @@ exited
 Error: No such object: vcsim-DC0_H0_VM0-265104de-1472-547c-b873-6dc7883fb6cb
 ```
 
-[Go example](https://godoc.org/github.com/vmware/govmomi/simulator#example-package--RunContainer)
+[Go example](https://pkg.go.dev/github.com/vmware/govmomi/simulator#example-package-RunContainer)
 
 ## Record and Playback
 
